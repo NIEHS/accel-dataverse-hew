@@ -698,8 +698,6 @@ def _coverage_blocks(source: PublicationSource) -> dict[str, DataverseMetadataBl
     spatial_fields = []
     temporal_fields = []
     cafe_location_fields = []
-    if source.spatial_coverage:
-        spatial_fields.append(_field("hewSpatialCoverage", source.spatial_coverage))
     bounds = spatial.get("bounding_box")
     if bounds:
         if not isinstance(bounds, Mapping):
@@ -741,13 +739,16 @@ def _coverage_blocks(source: PublicationSource) -> dict[str, DataverseMetadataBl
         for item in locations
         if isinstance(item, Mapping) and item.get("name")
     ]
-    if names or source.spatial_coverage:
+    coverage_names = list(dict.fromkeys(
+        [*names, *([source.spatial_coverage] if source.spatial_coverage else [])]
+    ))
+    if coverage_names:
         geographic_fields.append(
             _compound_field(
                 "geographicCoverage",
                 [
                     {"otherGeographicCoverage": _field("otherGeographicCoverage", name)}
-                    for name in names or [source.spatial_coverage]
+                    for name in coverage_names
                 ],
             )
         )
@@ -836,8 +837,11 @@ def _coverage_blocks(source: PublicationSource) -> dict[str, DataverseMetadataBl
         ):
             resolutions.append(str(administrative["administrative_level"]))
     if resolutions:
-        spatial_fields.append(
-            _field("hewSpatialResolution", list(dict.fromkeys(resolutions)))
+        geographic_fields.append(
+            _compound_field("geographicSpatialResolution", [
+                {"geographicSpatialResolutionValue": _field("geographicSpatialResolutionValue", value)}
+                for value in dict.fromkeys(resolutions)
+            ])
         )
     if support.get("support_type"):
         spatial_fields.append(
@@ -1198,7 +1202,11 @@ def crosswalk_publication(
             "customCAFEDataLocation.cafeSpatialReferenceSystem",
         )
     distribution_blocks, distribution_records = _distribution_blocks(source)
-    coverage_blocks.update(distribution_blocks)
+    for name, block in distribution_blocks.items():
+        if name in coverage_blocks:
+            coverage_blocks[name].fields.extend(block.fields)
+        else:
+            coverage_blocks[name] = block
     for record in distribution_records:
         _record(mapped, record.source, record.target)
     for name in coverage_blocks:

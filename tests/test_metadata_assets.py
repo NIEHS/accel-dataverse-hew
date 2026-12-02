@@ -290,6 +290,31 @@ class MetadataAssetsTest(unittest.TestCase):
             support["hewDatasetTemporalTimezone"]["value"], "America/New_York"
         )
 
+    def test_native_coverage_keeps_description_names_and_distribution(self):
+        record = {
+            "id": "HEW:coverage", "title": "Coverage", "resource_type": "literature",
+            "spatial_coverage": "Contiguous United States",
+            "spatial_extent": {
+                "named_locations": [{"name": "North Carolina"}],
+                "bounding_box": {"west": -84, "east": -75, "south": 33, "north": 37},
+            },
+            "distributions": [{"url": "https://example.org/data"}],
+        }
+        blocks = crosswalk_publication(record, self.context).to_dataverse_payload()["datasetVersion"]["metadataBlocks"]
+        fields = {field["typeName"]: field for field in blocks["geospatial"]["fields"]}
+        self.assertEqual(
+            [entry["otherGeographicCoverage"]["value"] for entry in fields["geographicCoverage"]["value"]],
+            ["North Carolina", "Contiguous United States"],
+        )
+        self.assertIn("geographicBoundingBox", fields)
+        self.assertIn("geographicDistribution", fields)
+        self.assertNotIn("hewSpatialCoverage", [field["typeName"] for field in blocks.get("hewGeospatial", {}).get("fields", [])])
+
+        record["spatial_coverage"] = "North Carolina"
+        blocks = crosswalk_publication(record, self.context).to_dataverse_payload()["datasetVersion"]["metadataBlocks"]
+        fields = {field["typeName"]: field for field in blocks["geospatial"]["fields"]}
+        self.assertEqual(len(fields["geographicCoverage"]["value"]), 1)
+
     def test_rejects_invalid_coordinate_and_time_ranges(self):
         base = {"id": "HEW:test", "title": "Coverage", "resource_type": "literature"}
         for extent in (

@@ -49,6 +49,7 @@ class CatalogSimplificationTest(unittest.TestCase):
             self.assertNotIn(value, serialized)
         self.assertIn("Public contributor", serialized)
         fields = {f["typeName"]: f["value"] for f in blocks["hewGeospatial"]["fields"]}
-        self.assertEqual(fields["hewSpatialResolution"], ["1 km"])
+        native = {f["typeName"]: f["value"] for f in blocks["geospatial"]["fields"]}
+        self.assertEqual(native["geographicSpatialResolution"][0]["geographicSpatialResolutionValue"]["value"], "1 km")
         self.assertEqual(fields["hewSpatialSupportType"], ["raster_grid_cell"])
         self.assertNotIn("hewGridDefinition", fields)

@@ -41,7 +41,6 @@
 	hewResourceId	HEW Resource Identifier	HEW Resource Identifier		text	0		TRUE	FALSE	FALSE	FALSE	TRUE	FALSE		hewResource
 	hewResourceStatus	HEW Resource Status	HEW Resource Status		text	1		TRUE	FALSE	FALSE	TRUE	TRUE	FALSE		hewResource
 	hewRelatedResource	Related HEW Resource	Related HEW Resource		text	2		TRUE	FALSE	TRUE	FALSE	TRUE	FALSE		hewResource
-	hewSpatialCoverage	Spatial Coverage	Spatial Coverage		text	0		TRUE	FALSE	FALSE	FALSE	TRUE	FALSE		hewGeospatial
 	hewGeometryType	Geometry Type	Geometry Type		text	1		TRUE	FALSE	TRUE	TRUE	TRUE	FALSE		hewGeospatial
 	hewGeometryWkt	Geometry WKT	Geometry WKT		textbox	2		FALSE	FALSE	TRUE	FALSE	TRUE	FALSE		hewGeospatial
 	hewGeometryGeoJson	Geometry GeoJSON	Geometry GeoJSON		textbox	3		FALSE	FALSE	TRUE	FALSE	TRUE	FALSE		hewGeospatial
@@ -136,7 +135,6 @@
 	hewMethodProvenanceIdentifier	Provenance Reference	Optional URI or CURIE linking to detailed external provenance.		text	7	#VALUE	FALSE	FALSE	FALSE	FALSE	TRUE	FALSE	hewProcessingMethod	hewCalculation
 	hewMethodProvenanceName	Provenance Name	Plain name of the external provenance record.		text	8	#VALUE	FALSE	FALSE	FALSE	FALSE	TRUE	FALSE	hewProcessingMethod	hewCalculation
 	hewMethodProvenanceDescription	Provenance Description	Description or citation for the external provenance record.		textbox	9	#VALUE	FALSE	FALSE	FALSE	FALSE	TRUE	FALSE	hewProcessingMethod	hewCalculation
-	hewSpatialResolution	Spatial Resolution	Human-readable resolution summary; detailed grids and support remain in source metadata.		text	10	#VALUE	TRUE	FALSE	TRUE	FALSE	TRUE	FALSE		hewGeospatial
 	hewSpatialSupportType	Spatial Support Type	Category of spatial unit represented by a dataset value, such as point or raster grid cell.		text	11	#VALUE	TRUE	FALSE	TRUE	FALSE	TRUE	FALSE		hewGeospatial
 #controlledVocabulary	DatasetField	Value	identifier	displayOrder
 	hewResourceType	Literature resource	hew_resource_literature	1

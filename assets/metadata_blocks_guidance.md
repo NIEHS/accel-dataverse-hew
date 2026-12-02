@@ -71,6 +71,15 @@ HEW schema class where known.
 Project publication review concepts, survey exposure_agents/health_impacts/
 geographic_locations/special_topics/event_types, dataset concepts, and project
 themes here. Do not create parallel survey or review discovery facets.
+For an Amadeus Product, `product_geography_to_hew` in
+`crosswalks/amadeus.py` preserves `spatial_extent_descriptor` as
+`spatial_coverage` and derives `geographic_locations` only for reviewed whole
+descriptors. Unknown or composite descriptions remain unclassified. This is a
+partial geography adapter, not a complete Product ingestion pipeline. Project
+the resulting enum labels to `hewGeographyConcept`; do not invent aliases or
+exact mappings. The CAFE location block has no equivalent named-geography
+field. Project the coverage description to native geospatial
+`geographicCoverage.otherGeographicCoverage`.
 The shared discovery helper also accepts catalog hierarchy entries and simple
 plain-text terms. Explicit preferred_label/label/title/name takes precedence,
 then a matched HEW Measures title, then the first supplied alias. Unknown CURIEs
@@ -100,6 +109,17 @@ chain and exact_mappings as well as titles and aliases.
 Use the installed geospatial block for named geographic coverage, geographic
 units, and bounding boxes. Validate numeric coordinate ranges and ordering
 before creating a Dataverse record.
+
+The publication projection writes `spatial_coverage` and named-location labels
+to separate, deduplicated `geographicCoverage.otherGeographicCoverage` entries.
+It no longer emits `hewSpatialCoverage`, which is removed from the custom
+definitions. Existing deposits may need migration before reprovisioning. Native country is a
+controlled vocabulary, and state and city require a known location type; do not
+infer those fields from an unclassified string. Native coverage text does not
+replace the facetable HEW broad-region label, aliases or exact-mapping CURIEs.
+The native bounding box is an envelope and cannot retain a full WKT or GeoJSON
+geometry, geometry type, or environmental-context concept. Keep those in their
+HEW fields rather than treating a box or raster cell geometry as equivalent.
 
 hewGeospatial carries geometry type, WKT, GeoJSON, centroid, named location
 identifiers, environmental context labels/CURIEs, compact spatial-resolution
@@ -260,7 +280,7 @@ result; the original source attachment remains unchanged. Consumers that retain
 operational provenance should save that report with their processing records.
 
 Spatial coverage, geometry, CAFE CRS metadata, temporal support, variable support
-summaries, and attribution remain available. `hewSpatialResolution` carries
+summaries, and attribution remain available. Native `geographicSpatialResolutionValue` carries
 human-readable numeric or administrative resolution summaries, and
 `hewSpatialSupportType` describes the dataset's spatial unit. Full support and
 grid structures stay in source metadata or linked data dictionaries. Server-side
