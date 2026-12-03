@@ -371,7 +371,7 @@ def _author_values(source: PublicationSource) -> list[dict[str, Any]]:
             continue
         name = _author_name(author)
         if not name:
-            continue
+            name="Unspecified"
         value = {"authorName": _field("authorName", name)}
         orcid = _normalize_orcid(author.orcid) or _normalize_orcid(author.id)
         if orcid:

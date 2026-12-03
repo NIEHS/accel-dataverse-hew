@@ -47,6 +47,7 @@ except ImportError:  # pragma: no cover - runtime dependency is optional in some
 
 from accelerator_dataverse_hew.dataverse_utils.dataverse_config import DataverseConfig
 from accelerator_dataverse_hew.dataverse_utils.dataverse_connector import DataverseConnector
+from accelerator_dataverse_hew.dataverse_utils.brand_file_utils import determine_brand_file_path
 
 
 logger = logging.getLogger("accelerator-dataverse-hew")
@@ -86,7 +87,7 @@ class AccelDataverseHewDissemination(AccelDisseminationComponent):
         try:
 
             result = dataverse_connector.create_dataset_from_dict(
-                dataverse_config.dataverse, payload_document, publish=True
+                dataverse_config.dataverse, payload_document
             )
 
             logger.info(f"created dataset from dict - result:{result}")
@@ -107,6 +108,8 @@ class AccelDataverseHewDissemination(AccelDisseminationComponent):
             # minimum of two files before it can be published
 
             dataverse_connector.add_file_to_dataverse(doi, determine_brand_file_path())
+
+            dataverse_connector.publish_dataset(result)
 
             dissemination_payload.dissemination_successful = True
             dissemination_payload.payload_inline = True

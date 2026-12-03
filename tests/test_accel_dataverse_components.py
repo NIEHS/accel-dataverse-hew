@@ -121,7 +121,7 @@ class AccelDataverseComponentsTest(unittest.TestCase):
         )
 
         connector_class.return_value.create_dataset_from_dict.assert_called_once_with(
-            "root", crosswalked_payload, publish=True
+            "root", crosswalked_payload
         )
         self.assertEqual(result.payload[0]["pid"], "doi:10.0000/component-test")
 
