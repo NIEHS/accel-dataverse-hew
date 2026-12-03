@@ -82,11 +82,41 @@ class AccelDataverseHewDissemination(AccelDisseminationComponent):
             return dissemination_payload
 
         payload_document = self.payload_resolve(dissemination_payload, 0)
-        result = dataverse_connector.create_dataset_from_dict(
-            dataverse_config.dataverse, payload_document, publish=True
-        )
 
-        dissemination_payload.dissemination_successful = True
-        dissemination_payload.payload_inline = True
-        dissemination_payload.payload = [result.to_dict()]
-        return dissemination_payload
+        try:
+
+            result = dataverse_connector.create_dataset_from_dict(
+                dataverse_config.dataverse, payload_document, publish=True
+            )
+
+            logger.info(f"created dataset from dict - result:{result}")
+
+            doi = result.pid
+            logger.info(f"doi: {doi}")
+
+            logger.info("looking for additional files to upload to dataverse")
+
+            if additional_parameters:
+                accel_data_file = additional_parameters.get("accel_data_file")
+
+                if accel_data_file:
+                    logger.info(f"uploading acceldata file {accel_data_file} to dataverse")
+                    dataverse_connector.add_file_to_dataverse(doi, accel_data_file)
+
+            # add the branding README.md file. In actuality this is to get around a CAFE imposed
+            # minimum of two files before it can be published
+
+            dataverse_connector.add_file_to_dataverse(doi, determine_brand_file_path())
+
+            dissemination_payload.dissemination_successful = True
+            dissemination_payload.payload_inline = True
+            dissemination_payload.payload = [result.to_dict()]
+            return dissemination_payload
+
+        except Exception as e:
+            logger.error(f"error disseminating payload: {e}")
+            dissemination_payload.dissemination_successful = False
+            dissemination_payload.dissemination_error_message = str(e)
+            dissemination_payload.payload_inline = True
+            dissemination_payload.payload = []
+            return dissemination_payload
